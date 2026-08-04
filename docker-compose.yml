@@ -1,0 +1,20 @@
+services:
+  plantilla-node:
+    build: .
+    container_name: plantilla-node
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # .env trae DB_SERVER=localhost (para "npm run dev" sin Docker); acá
+      # se sobreescribe al nombre del contenedor mssql, resoluble por DNS
+      # en la red "dockerlab" — "localhost" dentro de ESTE contenedor
+      # apuntaría al propio contenedor, no a la base de datos.
+      DB_SERVER: mssql
+    ports:
+      - "3010:3000"
+    networks:
+      - dockerlab
+
+networks:
+  dockerlab:
+    external: true
