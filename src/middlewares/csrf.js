@@ -9,7 +9,11 @@ const AppError = require("../utils/AppError");
 // que una petición sin el header correcto se rechaza.
 // La librería exporta generateToken(); lo renombramos al importar para que
 // el resto del código tenga un nombre más explícito.
-const { generateToken: generateCsrfToken, doubleCsrfProtection, invalidCsrfTokenError } = doubleCsrf({
+const {
+  generateToken: generateCsrfToken,
+  doubleCsrfProtection,
+  invalidCsrfTokenError,
+} = doubleCsrf({
   getSecret: () => config.csrfSecret,
   cookieName: "csrf_token",
   cookieOptions: {

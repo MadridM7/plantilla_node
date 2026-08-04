@@ -310,9 +310,7 @@ curl http://localhost:3010/db-health
 
 ```js
 // BIEN — el valor viaja separado del SQL, imposible de "inyectar"
-pool.request()
-  .input("id", sql.Int, req.params.id)
-  .query("SELECT * FROM Tabla WHERE Id = @id");
+pool.request().input("id", sql.Int, req.params.id).query("SELECT * FROM Tabla WHERE Id = @id");
 
 // MAL — nunca hagas esto con un valor que viene del cliente
 pool.request().query(`SELECT * FROM Tabla WHERE Id = ${req.params.id}`);

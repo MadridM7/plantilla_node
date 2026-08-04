@@ -24,8 +24,14 @@ const envSchema = z
     // Booleanas "a mano" en vez de z.coerce.boolean(): Boolean("false") da
     // true (cualquier string no vacío es truthy), así que hay que comparar
     // el string explícitamente para respetar "DB_ENCRYPT=false" de verdad.
-    DB_ENCRYPT: z.string().optional().transform((v) => v === "true"),
-    DB_TRUST_SERVER_CERTIFICATE: z.string().optional().transform((v) => v !== "false"),
+    DB_ENCRYPT: z
+      .string()
+      .optional()
+      .transform((v) => v === "true"),
+    DB_TRUST_SERVER_CERTIFICATE: z
+      .string()
+      .optional()
+      .transform((v) => v !== "false"),
     DB_POOL_MIN: z.coerce.number().int().nonnegative().default(0),
     DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   })

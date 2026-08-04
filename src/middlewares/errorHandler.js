@@ -11,10 +11,7 @@ module.exports = function errorHandler(err, req, res, next) {
   const isOperational = err instanceof AppError && err.isOperational;
   const statusCode = err.statusCode || 500;
 
-  logger.error(
-    { err, statusCode, path: req.originalUrl, operational: isOperational },
-    err.message
-  );
+  logger.error({ err, statusCode, path: req.originalUrl, operational: isOperational }, err.message);
 
   const exposeMessage = isOperational || config.env !== "production";
 

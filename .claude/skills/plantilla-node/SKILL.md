@@ -27,6 +27,7 @@ lo escriba una IA o una persona— tiene que regirse por esto, no es
 opcional ni negociable por conveniencia:
 
 **Seguridad básica**
+
 - Todo input externo (body, query, params, headers) se valida antes de
   usarse — con un schema de `zod` montado vía `validate()` (ver más abajo),
   nunca a mano dentro del controlador. Nunca se concatena directo en una
@@ -46,6 +47,7 @@ opcional ni negociable por conveniencia:
   activos — no los quites "para probar más rápido" y los dejes así.
 
 **Rendimiento máximo**
+
 - Nada de operaciones síncronas/bloqueantes pesadas en el hilo principal de
   Node dentro de un request handler (evita `fs.*Sync`, loops CPU-intensivos
   sin dividir el trabajo); si hace falta, usa un worker o una cola.
@@ -151,6 +153,7 @@ endpoint nuevo que reciba datos del cliente).
 
 **`DB_SERVER` depende de cómo corre plantilla-node, no es el mismo valor
 siempre**:
+
 - `npm run dev` (sin Docker) → `DB_SERVER=localhost` (valor en `.env`),
   porque el proceso corre directo en la máquina y `databases/mssql` publica
   su puerto 1433 en el host.
@@ -163,7 +166,7 @@ siempre**:
 Esto es el mismo tipo de bug (silencioso, sin pista obvia) que ya pasó una
 vez con `connect-src` en plantilla-react: si mueves esta plantilla a un
 proyecto standalone (fuera del laboratorio) y agregas tu propia base de
-datos, revisa que `DB_SERVER` apunte a donde el proceso *realmente* pueda
+datos, revisa que `DB_SERVER` apunte a donde el proceso _realmente_ pueda
 alcanzarla, no a donde "debería" estar.
 
 Base de datos disponible en el laboratorio: `databases/mssql/` (SQL Server
@@ -197,7 +200,10 @@ hace falta un puerto real levantado). `npm test` corre la suite,
    de `DockerLab/projects/` si ya no es parte del laboratorio, o con otro
    nombre dentro si sigue siéndolo).
 2. **Renombrar identidad del proyecto** en estos archivos:
-   - `package.json` → campo `"name"`
+   - `package.json` → campos `"name"`, `"author"`, `"repository"` (o
+     borralo si el proyecto nuevo no tiene repo todavía)
+   - `LICENSE` → nombre del titular del copyright, si corresponde a otra
+     persona/organización
    - `docker-compose.yml` → clave del servicio y `container_name`
    - `README.md` → título
    - `src/server.js` (mensaje de log al arrancar) y
@@ -222,6 +228,9 @@ hace falta un puerto real levantado). `npm test` corre la suite,
    - Si el recurso tiene endpoints que mutan estado, añade `csrfProtection`
      como middleware de esas rutas específicas.
 7. **Probar local**: `npm run dev` (usa `node --watch`, recarga sola).
+   `npm run lint && npm test` antes de dar por terminado cualquier cambio
+   — el pre-commit de `husky`/`lint-staged` ya corre lint+format sobre lo
+   staged, pero los tests no (correlos vos, o dejalos al CI).
 8. **Probar en Docker**: `docker compose up -d --build`, luego
    `curl http://localhost:<PORT>/health`.
    Requiere la red compartida creada una vez:

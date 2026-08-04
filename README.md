@@ -128,10 +128,10 @@ el error crudo llegue al cliente: envuélvelo y lanza `AppError(mensaje,
 **Dónde vive la base de datos** — `DB_SERVER` cambia según cómo corras
 `plantilla-node`:
 
-| Cómo corre plantilla-node | `DB_SERVER` correcto | Por qué |
-|---|---|---|
-| `npm run dev` (sin Docker) | `localhost` (valor en `.env`) | El proceso corre directo en tu máquina; `databases/mssql` publica el puerto 1433 en `localhost`. |
-| `docker compose up` | `mssql` (override en `docker-compose.yml`) | Dentro del contenedor, `localhost` es el propio contenedor, no el host — hay que usar el nombre del contenedor `mssql` en la red `dockerlab`. |
+| Cómo corre plantilla-node  | `DB_SERVER` correcto                       | Por qué                                                                                                                                       |
+| -------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev` (sin Docker) | `localhost` (valor en `.env`)              | El proceso corre directo en tu máquina; `databases/mssql` publica el puerto 1433 en `localhost`.                                              |
+| `docker compose up`        | `mssql` (override en `docker-compose.yml`) | Dentro del contenedor, `localhost` es el propio contenedor, no el host — hay que usar el nombre del contenedor `mssql` en la red `dockerlab`. |
 
 Requiere el contenedor `databases/mssql` levantado (`docker network create
 dockerlab` una vez, luego `docker compose up -d` en esa carpeta), o
@@ -168,6 +168,21 @@ dependen de `databases/mssql` levantado, y un test atado a infraestructura
 externa es lento y frágil para correr en cada cambio. Se siguen probando a
 mano (ver arriba); `validate.test.js` ya cubre su capa de validación sin
 necesitar la base de datos.
+
+## Calidad de código
+
+```bash
+npm run lint          # ESLint (eslint.config.js)
+npm run format        # Prettier --write
+npm run format:check  # Prettier --check (lo que corre CI)
+```
+
+`husky` + `lint-staged` corren `eslint --fix` + `prettier --write` sobre lo
+staged en cada commit (`npm install` deja el hook activo solo con correr
+`npm run prepare`, que ya se ejecuta automático como parte de `npm
+install`). `.github/workflows/ci.yml` corre lint, format check y tests en
+cada push/PR a `main`; `.github/dependabot.yml` avisa de dependencias
+desactualizadas (npm, Docker base image, GitHub Actions) cada semana.
 
 ## Seguridad y rendimiento
 

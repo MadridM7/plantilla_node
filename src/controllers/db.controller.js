@@ -9,7 +9,9 @@ const { sql, getPool } = require("../config/db");
 exports.getDbHealth = asyncHandler(async (req, res) => {
   try {
     const pool = await getPool();
-    const result = await pool.request().query("SELECT GETDATE() AS serverTime, @@VERSION AS version");
+    const result = await pool
+      .request()
+      .query("SELECT GETDATE() AS serverTime, @@VERSION AS version");
     res.json({ db: "ok", ...result.recordset[0] });
   } catch (err) {
     throw new AppError("Base de datos no disponible", 503, { cause: err.message });
