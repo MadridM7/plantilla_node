@@ -388,7 +388,77 @@ sigue esta misma receta.
 
 ---
 
-## 10. Glosario
+## 10. Tests: que el código se pruebe solo
+
+**El problema que resuelve**: hasta ahora, cada vez que probamos algo
+(CSRF, validación, el endpoint `/saludo`) lo hicimos a mano con `curl`. Eso
+funciona hoy, pero ¿quién se acuerda de repetir las mismas seis pruebas a
+mano dentro de tres meses, cuando toques `errorHandler.js` para agregar
+algo? Un test hace exactamente eso, solo, en segundos.
+
+### Cómo está armado acá
+
+[Vitest](https://vitest.dev/) es el que ejecuta los tests, y
+[Supertest](https://github.com/ladjs/supertest) simula peticiones HTTP
+contra `app.js` **sin levantar un puerto real** — por eso `app.js`
+(`module.exports = app`) está separado de `server.js` (el que sí escucha
+un puerto): los tests importan el primero y nunca tocan el segundo.
+
+```powershell
+npm test          # corre todos los tests una vez
+npm run test:watch  # los re-corre solo cuando guardás un archivo
+```
+
+Ya hay tests de ejemplo en `test/` que cubren lo que fuimos viendo:
+`health.test.js` (el patrón `asyncHandler`/`AppError`/`errorHandler`),
+`csrf.test.js` (el flujo completo del token), `validate.test.js` (el
+middleware de zod) y `env.test.js` (el fail-fast de producción). Son la
+referencia a copiar para lo que agregues vos.
+
+> `/db-health` y `/db-echo` a propósito **no** tienen test automático:
+> dependen de que `databases/mssql` esté levantado, y un test que depende
+> de infraestructura externa es lento y frágil. Esos se siguen probando a
+> mano (sección 8) — `validate.test.js` ya cubre la parte de validación de
+> `/db-echo` de forma aislada, sin necesitar la base de datos.
+
+### Probalo vos mismo: testeá el endpoint que creaste en la sección 9
+
+Creá `test/saludo.test.js`:
+
+```js
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import app from "../src/app.js";
+
+describe("GET /saludo", () => {
+  it("con nombre responde el saludo", async () => {
+    const res = await request(app).get("/saludo").query({ nombre: "Martin" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.mensaje).toBe("Hola, Martin");
+  });
+
+  it("sin nombre responde 400", async () => {
+    const res = await request(app).get("/saludo");
+
+    expect(res.status).toBe(400);
+  });
+});
+```
+
+```powershell
+npm test
+# ✓ test/saludo.test.js (2 tests)
+```
+
+Ese es el patrón: `describe` agrupa, `it` es un caso concreto, `expect`
+afirma lo que tiene que pasar. Nada de esto reemplaza probar a mano
+mientras programás — pero una vez que algo ya anda, un test se asegura de
+que **siga andando** sin que vos tengas que acordarte de volver a probarlo.
+
+---
+
+## 11. Glosario
 
 - **Middleware**: una función que se ejecuta ANTES de llegar al
   controlador final (puede revisar, modificar o directamente cortar la
@@ -409,8 +479,14 @@ sigue esta misma receta.
 - **Schema (zod)**: una descripción declarativa de la forma esperada de un
   dato (tipos, obligatorio/opcional, límites) que se puede usar para
   validar un valor real contra ella.
+- **Test**: código que verifica automáticamente que otro código hace lo
+  que se espera, comparando un resultado real contra uno esperado
+  (`expect(...)`).
+- **Mock**: un reemplazo falso de algo (una función, una dependencia)
+  durante un test, para no depender de lo real — ej. simular
+  `process.exit` en `env.test.js` para que no mate de verdad el proceso.
 
-## 11. Para seguir
+## 12. Para seguir
 
 - `README.md` — referencia técnica más compacta de todo lo mismo.
 - `.claude/skills/plantilla-node/SKILL.md` — si vas a pedirle a una IA que

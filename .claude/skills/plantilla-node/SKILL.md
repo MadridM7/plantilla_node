@@ -169,6 +169,28 @@ alcanzarla, no a donde "debería" estar.
 Base de datos disponible en el laboratorio: `databases/mssql/` (SQL Server
 2022 Developer, puerto 1433, ver `../../../README.md`).
 
+## Tests
+
+`Vitest` + `Supertest` contra `app.js` directamente (nunca `server.js`: no
+hace falta un puerto real levantado). `npm test` corre la suite,
+`npm run test:watch` la re-corre en cada guardado.
+
+- Al agregar un endpoint nuevo, agregá su test en `test/<recurso>.test.js`
+  siguiendo `test/health.test.js` (patrón `asyncHandler`/`AppError`) o
+  `test/validate.test.js` (schema de `zod` aislado, sin depender de un
+  endpoint real) según corresponda.
+- Si el endpoint usa `validate()`, cubrí al menos un caso inválido (400 con
+  el detalle esperado en `error.details`) y uno válido leyendo
+  `req.validated`, no `req.<source>`.
+- Si el endpoint depende de `databases/mssql` (usa `getPool()`), **no** le
+  agregues test automático contra la ruta real — es infraestructura externa,
+  lento y frágil en CI. Testeá el schema de validación de forma aislada
+  (como `test/validate.test.js`) y probá la conectividad a mano.
+- `test/env.test.js` es el único que mockea `process.exit`/`console.error`
+  (`env.js` los llama en el top-level del módulo al fallar la validación) —
+  copiá ese patrón si necesitás testear otro código que también corte el
+  proceso.
+
 ## Procedimiento: crear un proyecto nuevo a partir de esta plantilla
 
 1. **Copiar la carpeta completa** a la ubicación del proyecto nuevo (fuera

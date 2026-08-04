@@ -146,6 +146,29 @@ curl "http://localhost:3010/db-echo?value=hola"
 # -> {"value":"hola"}
 ```
 
+## Tests
+
+[Vitest](https://vitest.dev/) + [Supertest](https://github.com/ladjs/supertest)
+contra `app.js` directamente (sin levantar puerto real, sin depender de
+`server.js`):
+
+```bash
+npm test           # corre la suite una vez
+npm run test:watch # re-corre en cada guardado
+```
+
+`test/` ya cubre el patrón `asyncHandler`/`AppError`/`errorHandler`
+(`health.test.js`), el flujo CSRF completo (`csrf.test.js`), el middleware
+`validate()` de forma aislada (`validate.test.js`) y el fail-fast de
+`env.js` en producción (`env.test.js`) — son la referencia a copiar para
+tests nuevos.
+
+`/db-health` y `/db-echo` **no** tienen test automático a propósito:
+dependen de `databases/mssql` levantado, y un test atado a infraestructura
+externa es lento y frágil para correr en cada cambio. Se siguen probando a
+mano (ver arriba); `validate.test.js` ya cubre su capa de validación sin
+necesitar la base de datos.
+
 ## Seguridad y rendimiento
 
 Esta plantilla parte de una base activa por defecto, no opcional:
