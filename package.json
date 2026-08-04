@@ -9,7 +9,7 @@
     "url": "https://github.com/MadridM7/plantilla_node.git"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "main": "src/server.js",
   "scripts": {
@@ -20,7 +20,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "lint-staged": {
     "*.js": [

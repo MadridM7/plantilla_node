@@ -32,7 +32,8 @@ real, en vez de empezar de cero cada vez.
 Necesitás **una** de estas dos cosas (no las dos):
 
 - **Docker Desktop** instalado y corriendo, o
-- **Node.js** instalado en tu PC (versión 20 o superior).
+- **Node.js** instalado en tu PC (versión 24 o superior — la LTS actual;
+  ver `.nvmrc`).
 
 Con Docker no necesitás instalar Node vos mismo — todo corre adentro del
 contenedor. Sin Docker, usás el Node de tu sistema directamente. Las dos
