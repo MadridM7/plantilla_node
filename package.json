@@ -53,6 +53,6 @@
     "lint-staged": "^16.4.0",
     "prettier": "^3.9.6",
     "supertest": "^7.2.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   }
 }
